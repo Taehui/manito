@@ -1,0 +1,550 @@
+/* 발표 화면. 16:9 판 하나를 화면 단위 --u(높이의 1%)로 그린다. 해상도가 달라도 구도가 같다. */
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+.stage-root {
+  position: fixed;
+  inset: 0;
+  cursor: default;
+  user-select: none;
+}
+.stage {
+  --u: min(1vh, 0.5625vw);
+  position: relative;
+  width: calc(var(--u) * 177.78);
+  height: calc(var(--u) * 100);
+  margin: calc((100vh - var(--u) * 100) / 2) auto 0;
+  font-family: 'Jua', sans-serif;
+  overflow: visible;
+}
+.stage .tape {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 2.4);
+}
+.stage .tape.l {
+  left: calc(var(--u) * -2.6);
+  top: calc(var(--u) * -0.6);
+  transform: rotate(-38deg);
+}
+.stage .tape.r {
+  right: calc(var(--u) * -2.6);
+  top: calc(var(--u) * -0.6);
+  transform: rotate(36deg);
+}
+.stage .tlabel {
+  font-size: calc(var(--u) * 2.8);
+  padding: calc(var(--u) * 1) calc(var(--u) * 2.2) calc(var(--u) * 0.8);
+}
+.stage .pp {
+  filter: drop-shadow(0 calc(var(--u) * 0.1) 0 rgba(28, 40, 26, 0.3))
+    drop-shadow(calc(var(--u) * 0.15) calc(var(--u) * 0.3) calc(var(--u) * 0.15) rgba(20, 36, 22, 0.26));
+}
+.stage .pp.flat {
+  filter: drop-shadow(0 calc(var(--u) * 0.1) 0 rgba(28, 40, 26, 0.22))
+    drop-shadow(calc(var(--u) * 0.1) calc(var(--u) * 0.15) calc(var(--u) * 0.08) rgba(20, 36, 22, 0.16));
+}
+
+/* ---------- 진행 표시(두 줄 40칸) ---------- */
+.progress,
+.twine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.twine {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gpin {
+  width: calc(var(--u) * 2) !important;
+  height: calc(var(--u) * 2) !important;
+}
+.slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.slot.todo {
+  border: calc(var(--u) * 0.22) dashed rgba(255, 253, 248, 0.7);
+  border-radius: 50%;
+  transform: scale(0.82);
+}
+.slot.todo .num {
+  font-family: 'Jua', sans-serif;
+  font-size: calc(var(--u) * 2.1);
+  color: rgba(255, 253, 248, 0.85);
+}
+.slot .string {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -1);
+  width: calc(var(--u) * 0.2);
+  height: calc(var(--u) * 1.2);
+  margin-left: calc(var(--u) * -0.1);
+  background: #7a5b3a;
+}
+.slot .ball {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--u) * 1.85);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.slot .ball.long {
+  font-size: calc(var(--u) * 1.45);
+}
+.slot .ball.dark {
+  color: #fff;
+}
+.slot.big .ball {
+  font-size: calc(var(--u) * 2.05);
+}
+.slot .scrib {
+  position: absolute;
+  left: -16%;
+  top: -14%;
+  width: 132%;
+  height: 128%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---------- 차례 표시 ---------- */
+.counter {
+  position: absolute;
+  left: calc(var(--u) * 5);
+  top: calc(var(--u) * 27);
+  width: calc(var(--u) * 17.5);
+  height: calc(var(--u) * 17.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+}
+.counter .k {
+  font-size: calc(var(--u) * 2.7);
+  margin-top: calc(var(--u) * 1);
+  white-space: nowrap;
+}
+.counter .n {
+  font-size: calc(var(--u) * 6.4);
+  line-height: 1;
+  white-space: nowrap;
+}
+.counter .n small {
+  font-size: calc(var(--u) * 3);
+  margin-left: calc(var(--u) * 0.4);
+}
+.banner-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 30.5);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.banner {
+  transform: rotate(-1deg);
+  white-space: nowrap;
+  padding: calc(var(--u) * 1.7) calc(var(--u) * 5) calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 5);
+  line-height: 1.1;
+  max-width: calc(var(--u) * 120);
+}
+
+.pair {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 45);
+  height: calc(var(--u) * 48);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.ntag {
+  text-align: center;
+  padding: calc(var(--u) * 5.4) calc(var(--u) * 5) calc(var(--u) * 4.2);
+}
+.ntag .nm {
+  font-size: calc(var(--u) * 16);
+  line-height: 0.98;
+  white-space: nowrap;
+}
+.ntag .nm.long {
+  font-size: calc(var(--u) * 12.5);
+}
+.ntag .sub {
+  font-size: calc(var(--u) * 4.8);
+  margin-top: calc(var(--u) * 1.2);
+}
+.giver-wrap {
+  margin-top: calc(var(--u) * 3.5);
+}
+.giver {
+  transform: rotate(-2.5deg);
+  min-width: calc(var(--u) * 50);
+}
+.giver .tlabel {
+  left: calc(var(--u) * -2.5);
+  top: calc(var(--u) * -2.4);
+  transform: rotate(-6deg);
+}
+.arrow {
+  width: calc(var(--u) * 21);
+  height: calc(var(--u) * 12);
+  margin: calc(var(--u) * 15) calc(var(--u) * 1.5) 0;
+  overflow: visible;
+  flex: none;
+}
+
+/* 닫힌 봉투 */
+.envc {
+  position: relative;
+  width: calc(var(--u) * 58);
+  height: calc(var(--u) * 40);
+  margin-top: calc(var(--u) * 2.5);
+}
+.envc .body {
+  position: absolute;
+  inset: 0;
+}
+.envc .folds,
+.recv .folds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.envc .flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 58%;
+  filter: drop-shadow(0 calc(var(--u) * 0.25) 0 rgba(120, 20, 14, 0.35))
+    drop-shadow(0 calc(var(--u) * 0.5) calc(var(--u) * 0.4) rgba(60, 10, 6, 0.25)) !important;
+}
+.envc .seal-wrap {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+  margin: calc(var(--u) * -9) 0 0 calc(var(--u) * -8);
+}
+.envc .seal {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--u) * 7);
+  padding-top: calc(var(--u) * 1.2);
+}
+.envc .tlabel {
+  right: calc(var(--u) * -2);
+  top: calc(var(--u) * -2.6);
+  transform: rotate(5deg);
+}
+
+/* 열린 봉투 + 받는 사람 */
+.recv {
+  position: relative;
+  width: calc(var(--u) * 72);
+  height: calc(var(--u) * 46);
+}
+.recv .flapo {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * -3);
+  width: 100%;
+  height: calc(var(--u) * 28);
+}
+.recv .inside {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * 25);
+  width: 100%;
+  height: calc(var(--u) * 20.5);
+}
+.recv .ntag-wrap {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  right: calc(var(--u) * 6);
+  top: calc(var(--u) * 1);
+}
+.recv .ntag {
+  padding-top: calc(var(--u) * 4.2);
+  padding-bottom: calc(var(--u) * 9.5);
+  transform: rotate(2deg);
+}
+.recv .ntag .nm {
+  font-size: calc(var(--u) * 17);
+}
+.recv .ntag .nm.long {
+  font-size: calc(var(--u) * 13);
+}
+.recv .pocket {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * 25);
+  width: 100%;
+  height: calc(var(--u) * 21);
+}
+.recv .tlabel {
+  left: calc(var(--u) * -2.5);
+  top: calc(var(--u) * -2.4);
+  transform: rotate(-5deg);
+}
+.burst {
+  position: absolute;
+  left: calc(var(--u) * 75);
+  top: calc(var(--u) * 33);
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 70);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.nextnote-wrap {
+  position: absolute;
+  right: calc(var(--u) * 5.5);
+  top: calc(var(--u) * 27);
+}
+.nextnote {
+  transform: rotate(4deg);
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 3) calc(var(--u) * 1.8);
+  text-align: center;
+}
+.nextnote .k {
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: calc(var(--u) * 2.3);
+}
+.nextnote .v {
+  font-size: calc(var(--u) * 3.7);
+  margin-top: calc(var(--u) * 0.6);
+  white-space: nowrap;
+}
+
+.remain {
+  position: absolute;
+  left: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 3.2);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: calc(var(--u) * 2.2);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 2.2);
+  transform: rotate(1deg);
+  white-space: nowrap;
+}
+.remain b {
+  font-weight: 400;
+  font-size: calc(var(--u) * 2.6);
+  margin: 0 calc(var(--u) * 0.2);
+}
+.keys-note {
+  position: absolute;
+  right: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 3.4);
+  display: flex;
+  gap: calc(var(--u) * 2);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: calc(var(--u) * 1.8);
+  color: rgba(255, 253, 248, 0.85);
+  white-space: nowrap;
+}
+.keys-note kbd,
+.mute kbd {
+  font-family: 'Jua', sans-serif;
+  font-size: calc(var(--u) * 1.7);
+  padding: 0 calc(var(--u) * 0.6);
+  border: calc(var(--u) * 0.15) solid rgba(255, 253, 248, 0.8);
+  border-radius: calc(var(--u) * 0.5);
+  margin-right: calc(var(--u) * 0.5);
+}
+.mute {
+  font-size: inherit;
+  color: inherit;
+  font-family: inherit;
+}
+
+/* ---------- 시작 ---------- */
+.intro {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 27);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.intro .year {
+  font-size: calc(var(--u) * 5);
+  color: var(--paper);
+  transform: rotate(-2deg);
+  filter: drop-shadow(0 calc(var(--u) * 0.15) 0 rgba(28, 40, 26, 0.35));
+}
+.intro .word {
+  margin-top: calc(var(--u) * -0.5);
+}
+.introcard {
+  margin-top: calc(var(--u) * 4);
+  padding: calc(var(--u) * 2.4) calc(var(--u) * 5) calc(var(--u) * 2.2);
+  text-align: center;
+  transform: rotate(1deg);
+  max-width: calc(var(--u) * 110);
+}
+.introcard b {
+  display: block;
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 400;
+}
+.introcard span {
+  display: block;
+  margin-top: calc(var(--u) * 1);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: calc(var(--u) * 2.5);
+}
+.refetch {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 8px;
+  font-size: 13px;
+  color: rgba(255, 253, 248, 0.75);
+  text-decoration: underline;
+  font-family: 'Gowun Dodum', sans-serif;
+  display: none;
+}
+.stage-root:hover .refetch {
+  display: block;
+}
+
+/* ---------- 마지막 ---------- */
+.finale {
+  position: absolute;
+  inset: 0;
+}
+.ringline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ringnames {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fname {
+  position: absolute;
+  width: 0;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ftag {
+  font-size: var(--fs);
+  padding: calc(var(--fs) * 0.32) calc(var(--fs) * 0.42) calc(var(--fs) * 0.26);
+  white-space: nowrap;
+  line-height: 1;
+}
+.ftag.dark {
+  color: #fff;
+}
+.fcenter {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+}
+.fcenter-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+}
+.fbanner {
+  font-size: calc(var(--u) * 6);
+  padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 1.6);
+  transform: rotate(-1.5deg);
+  white-space: nowrap;
+}
+.fphoto {
+  text-align: center;
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 4.5) calc(var(--u) * 2.2);
+  transform: rotate(1.5deg);
+}
+.fphoto b {
+  display: block;
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.4);
+}
+.fphoto span {
+  display: block;
+  margin-top: calc(var(--u) * 0.8);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: calc(var(--u) * 2.3);
+}
+
+/* ---------- 암호 입력 ---------- */
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 5);
+}
+.gatecard {
+  width: calc(var(--u) * 92);
+  padding: calc(var(--u) * 4) calc(var(--u) * 5);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  font-family: 'Gowun Dodum', sans-serif;
+}
+.gatecard b {
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 400;
+}
+.gatecard span {
+  font-size: calc(var(--u) * 2.4);
+  line-height: 1.5;
+}
+.pwrow {
+  display: flex;
+  gap: calc(var(--u) * 1.6);
+}
+.pwrow input {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--u) * 3);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6);
+  border: calc(var(--u) * 0.25) solid var(--ink);
+  border-radius: calc(var(--u) * 0.6);
+  background: #fff;
+}
+.pwrow .btn {
+  font-size: calc(var(--u) * 3);
+  min-height: calc(var(--u) * 7);
+  padding: 0 calc(var(--u) * 3);
+}
+.gateerr {
+  font-style: normal;
+  color: var(--tomato-dk);
+  font-size: calc(var(--u) * 2.4);
+}
