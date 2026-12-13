@@ -58,10 +58,10 @@ test('운영자: 추첨하고, 한 사람을 초기화한다. 받은 응답 어�
   expect([...fns].sort()).toEqual(['admin_board', 'admin_draw', 'admin_reset_player']);
   for (const b of bodies) {
     expect(b.text, b.fn).not.toContain('ring_pos');
-    expect(b.text, b.fn).not.toMatch(/"(manito|receiver|ring|wish)"/);
+    expect(b.text, b.fn).not.toMatch(/"(manito|receiver|ring)"/);
     const json = JSON.parse(b.text) as { players?: Record<string, unknown>[] };
     for (const row of json.players ?? []) {
-      expect(Object.keys(row).sort()).toEqual(['claimed_at', 'has_wish', 'honorific', 'id', 'locked', 'name', 'opened_at']);
+      expect(Object.keys(row).sort()).toEqual(['claimed_at', 'honorific', 'id', 'locked', 'name', 'opened_at']);
     }
   }
   // 화면 DOM에도 짝 정보가 없다(행은 이름순).

@@ -6,7 +6,6 @@ export interface Summary {
   opened: number;
   pending: number;
   locked: number;
-  wishes: number;
 }
 
 export function summarize(players: BoardPlayer[]): Summary {
@@ -17,7 +16,6 @@ export function summarize(players: BoardPlayer[]): Summary {
     opened: players.filter((p) => p.opened_at).length,
     pending: players.length - claimed,
     locked: players.filter((p) => p.locked).length,
-    wishes: players.filter((p) => p.has_wish).length,
   };
 }
 

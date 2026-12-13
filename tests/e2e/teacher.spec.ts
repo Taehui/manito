@@ -47,7 +47,7 @@ for (const size of SIZES) {
       ring = await drawDemo();
     });
 
-    test('검색으로 이름을 골라 처음 확인하고, 힌트를 남긴다', async ({ browser }) => {
+    test('검색으로 이름을 골라 처음 확인한다', async ({ browser }) => {
       const me = '이서연';
       const page = await phone(browser, size);
       await page.goto(`/?g=${GAME}`);
@@ -94,13 +94,6 @@ for (const size of SIZES) {
 
       await page.getByRole('button', { name: '화면 가리기' }).click();
       await expect(page.locator('[data-testid=manito-name]')).toHaveCount(0);
-
-      await page.getByRole('button', { name: '나를 뽑은 분께 작은 힌트 남기기 (선택)' }).click();
-      await page.getByRole('textbox', { name: '내 힌트' }).fill('요즘 손이 자주 터요. 따뜻한 차도 좋아해요.');
-      await shot(page, `wish-sheet${size.tag}`);
-      await page.getByRole('button', { name: '저장하기' }).click();
-      await expect(page.getByText('남겼어요. 나를 뽑은 분만 봐요.')).toBeVisible();
-      await expect(page.getByRole('button', { name: '내가 남긴 작은 힌트 고치기' })).toBeVisible();
       await page.context().close();
     });
 
@@ -145,7 +138,7 @@ for (const size of SIZES) {
       await page.context().close();
     });
 
-    test('남긴 힌트는 나를 뽑은 선생님 화면에 보인다', async ({ browser }) => {
+    test('나를 뽑은 선생님 화면에는 내 이름이 보인다', async ({ browser }) => {
       const me = '이서연';
       const giver = giverOf(ring, me);
       const page = await phone(browser, size);
@@ -156,9 +149,6 @@ for (const size of SIZES) {
       await expect(page.locator('[data-screen=reveal]')).toBeVisible();
       await page.getByRole('button', { name: '눌러서 보기' }).click();
       await expect(page.locator('[data-testid=manito-name]')).toContainText(me);
-      await expect(page.locator('[data-testid=manito-wish]')).toContainText('요즘 손이 자주 터요. 따뜻한 차도 좋아해요.');
-      await page.waitForTimeout(900);
-      await shot(page, `reveal-wish${size.tag}`);
       await page.context().close();
     });
   });

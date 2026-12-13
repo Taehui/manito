@@ -47,7 +47,7 @@ describe('anon 권한', () => {
     expect(r2.status).toBe(401);
   });
 
-  it('anon이 실행할 수 있는 함수는 정확히 아홉 개다', async () => {
+  it('anon이 실행할 수 있는 함수는 정확히 여덟 개다', async () => {
     const res = await fetch(`${process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321'}/rest/v1/`, {
       headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, Accept: 'application/openapi+json' },
     });
@@ -64,7 +64,6 @@ describe('anon 권한', () => {
       'login',
       'my_manito',
       'public_state',
-      'set_wish',
       'stage_ring',
     ]);
     const tables = Object.keys(spec.paths).filter((p) => p !== '/' && !p.startsWith('/rpc/'));
@@ -91,6 +90,11 @@ describe('추첨', () => {
       expect(pos, `n=${n}`).toEqual(Array.from({ length: n }, (_, i) => i));
       const ring = await api.stageRing(g.id, ADMIN);
       ok(ring);
+      if (n === 3) {
+        const raw = await rawRpc(ANON, 'stage_ring', { p_game: g.id, p_admin: ADMIN });
+        const members = (raw.body as { ring: Record<string, unknown>[] }).ring;
+        for (const m of members) expect(Object.keys(m).sort()).toEqual(['honorific', 'name']);
+      }
       expect(new Set(ring.ring.map((m) => m.name)).size).toBe(n);
       await dropGame(g.id);
     }
@@ -206,7 +210,7 @@ describe('교사 확인', () => {
     ok(await api.claim(g.id, p.id, '1357'));
   });
 
-  it('my_manito는 한 사람의 이름과 힌트만 돌려준다', async () => {
+  it('my_manito는 한 사람의 이름과 호칭만 돌려준다', async () => {
     const g = await game('t-one', 6);
     ok(await api.adminDraw(g.id, ADMIN));
     const st = await api.publicState(g.id);
@@ -215,37 +219,11 @@ describe('교사 확인', () => {
     ok(c);
     const raw = await rawRpc(ANON, 'my_manito', { p_token: c.token });
     const body = raw.body as Record<string, unknown>;
-    expect(Object.keys(body).sort()).toEqual(['manito', 'my_wish', 'ok']);
-    expect(Object.keys(body.manito as object).sort()).toEqual(['honorific', 'name', 'wish']);
+    expect(Object.keys(body).sort()).toEqual(['manito', 'ok']);
+    expect(Object.keys(body.manito as object).sort()).toEqual(['honorific', 'name']);
     expect(raw.text).not.toContain('ring_pos');
     const others = st.players.map((p) => p.name).filter((n) => n !== (body.manito as { name: string }).name);
     for (const n of others) expect(raw.text).not.toContain(n);
-  });
-
-  it('힌트를 남기면 나를 뽑은 사람만 본다', async () => {
-    const g = await game('t-wish', 5);
-    ok(await api.adminDraw(g.id, ADMIN));
-    const st = await api.publicState(g.id);
-    ok(st);
-    const tokens = new Map<string, string>();
-    for (const p of st.players) {
-      const c = await api.claim(g.id, p.id, '1234');
-      ok(c);
-      tokens.set(p.name, c.token);
-    }
-    const ring = await api.stageRing(g.id, ADMIN);
-    ok(ring);
-    const receiver = ring.ring[1]!.name;
-    const giver = ring.ring[0]!.name;
-    expect(await api.setWish(tokens.get(receiver)!, 'x'.repeat(101))).toEqual({ ok: false, error: 'too_long' });
-    expect(await api.setWish(tokens.get(receiver)!, '  따뜻한 양말  ')).toEqual({ ok: true, wish: '따뜻한 양말' });
-    for (const [name, token] of tokens) {
-      const m = await api.myManito(token);
-      ok(m);
-      if (name === giver) expect(m.manito.wish).toBe('따뜻한 양말');
-      else expect(m.manito.wish).not.toBe('따뜻한 양말');
-      if (name === receiver) expect(m.my_wish).toBe('따뜻한 양말');
-    }
   });
 
   it('추첨 전에는 마니또가 없다고 답한다', async () => {
@@ -282,10 +260,10 @@ describe('운영자 화면 응답', () => {
     const draw = await rawRpc(ANON, 'admin_draw', { p_game: g.id, p_admin: ADMIN });
     expect(Object.keys(draw.body as object).sort()).toEqual(['changed', 'ok', 'phase']);
     const board = await rawRpc(ANON, 'admin_board', { p_game: g.id, p_admin: ADMIN });
-    expect(board.text).not.toMatch(/ring_pos|receiver|manito|gives|wish"\s*:\s*"/);
+    expect(board.text).not.toMatch(/ring_pos|receiver|manito|gives/);
     const body = board.body as { players: Record<string, unknown>[] };
     for (const p of body.players) {
-      expect(Object.keys(p).sort()).toEqual(['claimed_at', 'has_wish', 'honorific', 'id', 'locked', 'name', 'opened_at']);
+      expect(Object.keys(p).sort()).toEqual(['claimed_at', 'honorific', 'id', 'locked', 'name', 'opened_at']);
     }
     // 이름순이다. 고리 순서가 드러나지 않는다.
     const names = body.players.map((p) => p.name as string);
@@ -298,6 +276,6 @@ describe('운영자 화면 응답', () => {
     const g = await game('t-public', 6);
     ok(await api.adminDraw(g.id, ADMIN));
     const raw = await rawRpc(ANON, 'public_state', { p_game: g.id });
-    expect(raw.text).not.toMatch(/ring_pos|wish|pin|session/);
+    expect(raw.text).not.toMatch(/ring_pos|pin|session/);
   });
 });

@@ -225,7 +225,7 @@ export function App() {
                   <h2 className="jua">
                     {confirm.player.name} {confirm.player.honorific}을 초기화할까요?
                   </h2>
-                  <p>비밀번호와 로그인만 지워요. 마니또 짝과 남긴 힌트는 그대로예요.</p>
+                  <p>비밀번호와 로그인만 지워요. 마니또 짝은 그대로예요.</p>
                 </>
               )}
               <div className="mbtns">

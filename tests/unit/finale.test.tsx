@@ -4,7 +4,7 @@ import { Finale, finaleLayout } from '../../src/stage/finale';
 
 describe('마지막 화면', () => {
   it('고리 순서대로 n명을 모두 보여 준다', () => {
-    const ring = Array.from({ length: 40 }, (_, i) => ({ name: `사람${i}`, honorific: '선생님', wish: null }));
+    const ring = Array.from({ length: 40 }, (_, i) => ({ name: `사람${i}`, honorific: '선생님' }));
     const { container } = render(<Finale ring={ring} />);
     const names = [...container.querySelectorAll('.fname')].map((e) => e.textContent);
     expect(names).toEqual(ring.map((m) => m.name));

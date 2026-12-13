@@ -1,8 +1,8 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { Api, Manito } from '../api/client';
 import { dday, koDate } from '../lib/korean';
-import { Bunting, COLORS, Paper, Tape, starPoints } from '../ui/paper';
+import { Bunting, COLORS, Paper, starPoints } from '../ui/paper';
 import type { Session } from './flow';
 
 type Load = { kind: 'loading' } | { kind: 'ok'; data: Manito } | { kind: 'not_drawn' } | { kind: 'error' };
@@ -20,8 +20,6 @@ export function Reveal({
 }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [toast, setToast] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -37,13 +35,6 @@ export function Reveal({
     };
   }, [api, session.token, onSignedOut]);
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(''), 2400);
-    return () => clearTimeout(t);
-  }, [toast]);
-
-  const myWish = load.kind === 'ok' ? load.data.my_wish : null;
   const m = load.kind === 'ok' ? load.data.manito : null;
 
   return (
@@ -67,7 +58,7 @@ export function Reveal({
       )}
 
       {m && (
-        <>
+        <div className="reveal-main">
           <Envelope
             open={open}
             name={m.name}
@@ -75,89 +66,29 @@ export function Reveal({
             to={`${session.name} ${session.honorific}께`}
             onOpen={() => setOpen(true)}
           />
-          <AnimatePresence initial={false}>
-            {open && m.wish && (
-              <motion.div
-                key="hint"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ delay: 0.25 }}
-              >
-                <Paper seed={91} className="hint" data-testid="manito-wish">
-                  <Tape style={{ left: '50%', marginLeft: -32, top: -11, transform: 'rotate(-3deg)' }} />
-                  <h2 className="jua">
-                    {m.name} {m.honorific}의 작은 힌트
-                  </h2>
-                  <p>{m.wish}</p>
-                </Paper>
-              </motion.div>
-            )}
-          </AnimatePresence>
           <div className="secret on-felt-text">
             {koDate(eventDate)}까지 비밀이에요
             <Paper as="b" seed={93} bg={COLORS.sun} className="jua">
               {dday(eventDate)}
             </Paper>
           </div>
-        </>
+          <div className="btns">
+            {open ? (
+              <Paper as="button" type="button" seed={95} className="btn white" onClick={() => setOpen(false)}>
+                화면 가리기
+              </Paper>
+            ) : (
+              <Paper as="button" type="button" seed={95} className="btn sun" onClick={() => setOpen(true)}>
+                눌러서 보기
+              </Paper>
+            )}
+          </div>
+        </div>
       )}
 
-      <div className="btns">
-        {m &&
-          (open ? (
-            <Paper as="button" type="button" seed={95} className="btn white" onClick={() => setOpen(false)}>
-              화면 가리기
-            </Paper>
-          ) : (
-            <Paper as="button" type="button" seed={95} className="btn sun" onClick={() => setOpen(true)}>
-              눌러서 보기
-            </Paper>
-          ))}
-      </div>
-      {load.kind !== 'loading' && load.kind !== 'error' && (
-        <button type="button" className="signout focusable on-felt-text" onClick={() => setEditing(true)}>
-          {myWish ? '내가 남긴 작은 힌트 고치기' : '나를 뽑은 분께 작은 힌트 남기기 (선택)'}
-        </button>
-      )}
       <button type="button" className="signout focusable on-felt-text" onClick={() => onSignedOut('manual')}>
         {session.name} {session.honorific}이 아니신가요? 다른 이름으로 들어가기
       </button>
-
-      <AnimatePresence>
-        {editing && (
-          <WishSheet
-            initial={myWish ?? ''}
-            onCancel={() => setEditing(false)}
-            onSave={async (text) => {
-              const r = await api.setWish(session.token, text);
-              if (!r.ok) {
-                if (r.error === 'bad_session') onSignedOut('expired');
-                return r.error === 'too_long' ? '100자까지 쓸 수 있어요.' : '저장하지 못했어요. 다시 눌러 주세요.';
-              }
-              setLoad((l) => (l.kind === 'ok' ? { kind: 'ok', data: { ...l.data, my_wish: r.wish } } : l));
-              setEditing(false);
-              setToast(r.wish ? '남겼어요. 나를 뽑은 분만 봐요.' : '힌트를 지웠어요.');
-              return null;
-            }}
-          />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            key="toast"
-            className="toast-wrap"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-          >
-            <Paper seed={99} bg={COLORS.sun} className="toast jua" role="status">
-              {toast}
-            </Paper>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
@@ -238,64 +169,5 @@ function Confetti() {
         <rect x="330" y="160" width="20" height="7" fill={COLORS.paper} transform="rotate(-30 340 163)" />
       </g>
     </svg>
-  );
-}
-
-function WishSheet({
-  initial,
-  onCancel,
-  onSave,
-}: {
-  initial: string;
-  onCancel: () => void;
-  onSave: (text: string) => Promise<string | null>;
-}) {
-  const [text, setText] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <motion.div
-      className="sheet-wrap wish"
-      initial={{ y: '110%' }}
-      animate={{ y: 0 }}
-      exit={{ y: '110%' }}
-      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-    >
-      <Paper seed={111} shape="torn" className="sheet" role="dialog" aria-label="내 힌트 남기기">
-        <p className="jua">작은 힌트 한 줄 (안 써도 괜찮아요)</p>
-        <small className="sheet-sub">좋아하는 색이나 간식처럼 가볍게 적어 주세요. 나를 뽑은 분만 봐요.</small>
-        <Paper seed={113} className="ta" shadow="flat" bg="#fff">
-          <textarea
-            value={text}
-            maxLength={100}
-            rows={3}
-            placeholder="예: 커피보다 차를 좋아해요. 초록색을 좋아해요."
-            onChange={(e) => setText(e.target.value)}
-            aria-label="내 힌트"
-          />
-          <span className="count">{text.trim().length}/100</span>
-        </Paper>
-        {err && <p className="sheet-err">{err}</p>}
-        <div className="sheet-btns">
-          <Paper as="button" type="button" seed={115} className="btn white" onClick={onCancel} disabled={busy}>
-            취소
-          </Paper>
-          <Paper
-            as="button"
-            type="button"
-            seed={117}
-            className="btn red"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setErr(await onSave(text));
-              setBusy(false);
-            }}
-          >
-            {busy ? '저장 중…' : '저장하기'}
-          </Paper>
-        </div>
-      </Paper>
-    </motion.div>
   );
 }

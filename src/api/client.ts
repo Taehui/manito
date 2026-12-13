@@ -1,4 +1,4 @@
-// 브라우저가 부르는 아홉 함수. 응답은 여기서 한 번 파싱하고, 화면은 타입 있는 값만 받는다.
+// 브라우저가 부르는 여덟 함수. 응답은 여기서 한 번 파싱하고, 화면은 타입 있는 값만 받는다.
 
 export type Phase = 'setup' | 'open';
 
@@ -23,8 +23,7 @@ export interface PublicState {
 }
 
 export interface Manito {
-  manito: { name: string; honorific: string; wish: string | null };
-  my_wish: string | null;
+  manito: { name: string; honorific: string };
 }
 
 export interface BoardPlayer {
@@ -33,7 +32,6 @@ export interface BoardPlayer {
   honorific: string;
   claimed_at: string | null;
   opened_at: string | null;
-  has_wish: boolean;
   locked: boolean;
 }
 
@@ -45,7 +43,6 @@ export interface Board {
 export interface RingMember {
   name: string;
   honorific: string;
-  wish: string | null;
 }
 
 export interface StageRing {
@@ -63,13 +60,12 @@ export type ApiError =
   | 'locked'
   | 'bad_session'
   | 'not_drawn'
-  | 'too_long'
   | 'bad_admin'
   | 'too_few'
   | 'network';
 
 export type Result<T> =
-  ({ ok: true } & T) | { ok: false; error: ApiError; remaining?: number; locked_until?: string; my_wish?: string | null };
+  ({ ok: true } & T) | { ok: false; error: ApiError; remaining?: number; locked_until?: string };
 
 export interface ApiConfig {
   url: string;
@@ -93,7 +89,6 @@ const KNOWN_ERRORS = new Set<string>([
   'locked',
   'bad_session',
   'not_drawn',
-  'too_long',
   'bad_admin',
   'too_few',
 ]);
@@ -110,7 +105,6 @@ function parseError(raw: Record<string, unknown>): Result<never> {
   const out: Result<never> = { ok: false, error: KNOWN_ERRORS.has(e) ? (e as ApiError) : 'network' };
   if (typeof raw.remaining === 'number') out.remaining = raw.remaining;
   if (typeof raw.locked_until === 'string') out.locked_until = raw.locked_until;
-  if ('my_wish' in raw) out.my_wish = strOrNull(raw.my_wish);
   return out;
 }
 
@@ -141,12 +135,8 @@ export const parse = {
   manito(raw: Record<string, unknown>): Manito {
     const m = isObj(raw.manito) ? raw.manito : {};
     return {
-      manito: { name: str(m.name), honorific: str(m.honorific) || '선생님', wish: strOrNull(m.wish) },
-      my_wish: strOrNull(raw.my_wish),
+      manito: { name: str(m.name), honorific: str(m.honorific) || '선생님' },
     };
-  },
-  wish(raw: Record<string, unknown>): { wish: string | null } {
-    return { wish: strOrNull(raw.wish) };
   },
   board(raw: Record<string, unknown>): Board {
     const g = isObj(raw.game) ? raw.game : {};
@@ -160,7 +150,6 @@ export const parse = {
           honorific: str(p.honorific) || '선생님',
           claimed_at: strOrNull(p.claimed_at),
           opened_at: strOrNull(p.opened_at),
-          has_wish: p.has_wish === true,
           locked: p.locked === true,
         })),
     };
@@ -180,7 +169,6 @@ export const parse = {
         .map((p) => ({
           name: str(p.name),
           honorific: str(p.honorific) || '선생님',
-          wish: strOrNull(p.wish),
         })),
     };
   },
@@ -212,7 +200,6 @@ export function createApi(cfg: ApiConfig = configFromEnv(), fetchImpl: typeof fe
     claim: (game: string, player: string, pin: string) => rpc('claim', { p_game: game, p_player: player, p_pin: pin }, parse.token),
     login: (player: string, pin: string) => rpc('login', { p_player: player, p_pin: pin }, parse.token),
     myManito: (token: string) => rpc('my_manito', { p_token: token }, parse.manito),
-    setWish: (token: string, text: string) => rpc('set_wish', { p_token: token, p_text: text }, parse.wish),
     adminBoard: (game: string, admin: string) => rpc('admin_board', { p_game: game, p_admin: admin }, parse.board),
     adminResetPlayer: (game: string, admin: string, player: string) =>
       rpc('admin_reset_player', { p_game: game, p_admin: admin, p_player: player }, parse.empty),

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadStage, saveStage } from '../../src/stage/storage';
 
-const ring = Array.from({ length: 5 }, (_, i) => ({ name: `가${i}`, honorific: '선생님', wish: null }));
+const ring = Array.from({ length: 5 }, (_, i) => ({ name: `가${i}`, honorific: '선생님' }));
 
 describe('발표 화면 저장', () => {
   beforeEach(() => localStorage.clear());

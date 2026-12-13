@@ -7,10 +7,10 @@ function fakeFetch(body: unknown, status = 200) {
 
 describe('호출 모듈', () => {
   it('성공 응답을 타입 있는 값으로 바꾼다', async () => {
-    const f = fakeFetch({ ok: true, manito: { name: '정다온', honorific: '선생님', wish: null, extra: 1 }, my_wish: '양말' });
+    const f = fakeFetch({ ok: true, manito: { name: '정다온', honorific: '선생님', extra: 1 }, extra: 2 });
     const api = createApi({ url: 'http://x', key: 'eyJabc' }, f as unknown as typeof fetch);
     const r = await api.myManito('t');
-    expect(r).toEqual({ ok: true, manito: { name: '정다온', honorific: '선생님', wish: null }, my_wish: '양말' });
+    expect(r).toEqual({ ok: true, manito: { name: '정다온', honorific: '선생님' } });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('http://x/rest/v1/rpc/my_manito');
     expect(JSON.parse(init.body as string)).toEqual({ p_token: 't' });
