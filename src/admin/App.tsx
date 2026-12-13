@@ -149,7 +149,6 @@ export function App() {
       <div className="stats">
         <Stat seed={20} label="확인함" value={s.claimed} total={s.total} bg={COLORS.sky} />
         <Stat seed={22} label="아직" value={s.pending} total={s.total} bg={COLORS.paper} />
-        <Stat seed={24} label="힌트 남김" value={s.wishes} total={s.total} bg={COLORS.pink} />
         {s.locked > 0 && <Stat seed={26} label="잠김" value={s.locked} total={s.total} bg={COLORS.tomato} dark />}
       </div>
 

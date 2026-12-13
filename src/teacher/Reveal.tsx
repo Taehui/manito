@@ -76,7 +76,7 @@ export function Reveal({
             onOpen={() => setOpen(true)}
           />
           <AnimatePresence initial={false}>
-            {open && (
+            {open && m.wish && (
               <motion.div
                 key="hint"
                 initial={{ opacity: 0, y: 16 }}
@@ -87,9 +87,9 @@ export function Reveal({
                 <Paper seed={91} className="hint" data-testid="manito-wish">
                   <Tape style={{ left: '50%', marginLeft: -32, top: -11, transform: 'rotate(-3deg)' }} />
                   <h2 className="jua">
-                    {m.name} {m.honorific}이 남긴 힌트
+                    {m.name} {m.honorific}의 작은 힌트
                   </h2>
-                  {m.wish ? <p>{m.wish}</p> : <p className="none">아직 남긴 힌트가 없어요. 며칠 뒤에 다시 와서 보세요.</p>}
+                  <p>{m.wish}</p>
                 </Paper>
               </motion.div>
             )}
@@ -114,12 +114,12 @@ export function Reveal({
               눌러서 보기
             </Paper>
           ))}
-        {load.kind !== 'loading' && load.kind !== 'error' && (
-          <Paper as="button" type="button" seed={97} className="btn red" onClick={() => setEditing(true)}>
-            {myWish ? '내 힌트 고치기' : '내 힌트 남기기'}
-          </Paper>
-        )}
       </div>
+      {load.kind !== 'loading' && load.kind !== 'error' && (
+        <button type="button" className="signout focusable on-felt-text" onClick={() => setEditing(true)}>
+          {myWish ? '내가 남긴 작은 힌트 고치기' : '나를 뽑은 분께 작은 힌트 남기기 (선택)'}
+        </button>
+      )}
       <button type="button" className="signout focusable on-felt-text" onClick={() => onSignedOut('manual')}>
         {session.name} {session.honorific}이 아니신가요? 다른 이름으로 들어가기
       </button>
@@ -137,7 +137,7 @@ export function Reveal({
               }
               setLoad((l) => (l.kind === 'ok' ? { kind: 'ok', data: { ...l.data, my_wish: r.wish } } : l));
               setEditing(false);
-              setToast(r.wish ? '힌트를 남겼어요. 나를 뽑은 선생님만 봐요.' : '힌트를 지웠어요.');
+              setToast(r.wish ? '남겼어요. 나를 뽑은 분만 봐요.' : '힌트를 지웠어요.');
               return null;
             }}
           />
@@ -262,14 +262,14 @@ function WishSheet({
       transition={{ type: 'spring', stiffness: 420, damping: 36 }}
     >
       <Paper seed={111} shape="torn" className="sheet" role="dialog" aria-label="내 힌트 남기기">
-        <p className="jua">받고 싶은 선물 힌트를 한 줄 남겨요</p>
-        <small className="sheet-sub">나를 뽑은 선생님만 볼 수 있어요.</small>
+        <p className="jua">작은 힌트 한 줄 (안 써도 괜찮아요)</p>
+        <small className="sheet-sub">좋아하는 색이나 간식처럼 가볍게 적어 주세요. 나를 뽑은 분만 봐요.</small>
         <Paper seed={113} className="ta" shadow="flat" bg="#fff">
           <textarea
             value={text}
             maxLength={100}
             rows={3}
-            placeholder="예: 요즘 손이 자주 터요. 따뜻한 차도 좋아해요."
+            placeholder="예: 커피보다 차를 좋아해요. 초록색을 좋아해요."
             onChange={(e) => setText(e.target.value)}
             aria-label="내 힌트"
           />
