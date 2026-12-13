@@ -16,7 +16,9 @@ function savedPassword(): string {
   }
 }
 
-type Confirm = { kind: 'draw' } | { kind: 'reset'; player: BoardPlayer } | null;
+type Confirm = { kind: 'draw' } | { kind: 'reset'; player: BoardPlayer } | { kind: 'wipe' } | null;
+
+const WIPE_WORD = '초기화';
 
 export function App() {
   const api = useMemo(() => createApi(), []);
@@ -28,6 +30,7 @@ export function App() {
   const [q, setQ] = useState('');
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [toast, setToast] = useState('');
+  const [typed, setTyped] = useState('');
 
   const load = useCallback(
     async (password: string) => {
@@ -104,10 +107,19 @@ export function App() {
   const rows = visible(board.players, onlyPending, q);
   const open = board.game.phase === 'open';
 
+  const ask = (c: Confirm) => {
+    setTyped('');
+    setConfirm(c);
+  };
+
   const act = async () => {
     if (!confirm) return;
+    if (confirm.kind === 'wipe' && typed !== WIPE_WORD) return;
     setBusy(true);
-    if (confirm.kind === 'draw') {
+    if (confirm.kind === 'wipe') {
+      const r = await api.adminResetGame(game, pw);
+      setToast(r.ok ? `전체 초기화했어요. ${r.cleared}명 모두 처음 상태예요.` : '전체 초기화하지 못했어요.');
+    } else if (confirm.kind === 'draw') {
       const r = await api.adminDraw(game, pw);
       setToast(
         r.ok
@@ -154,7 +166,7 @@ export function App() {
 
       <div className="actions">
         {!open ? (
-          <Paper as="button" type="button" seed={30} className="btn red" onClick={() => setConfirm({ kind: 'draw' })} disabled={busy}>
+          <Paper as="button" type="button" seed={30} className="btn red" onClick={() => ask({ kind: 'draw' })} disabled={busy}>
             추첨 시작
           </Paper>
         ) : (
@@ -200,7 +212,7 @@ export function App() {
               <span className={`chip ${st.tone}`}>{st.label}</span>
               <span className="when">{p.claimed_at ? when(p.claimed_at) : ''}</span>
               {(p.claimed_at || p.locked) && (
-                <button type="button" className="reset" onClick={() => setConfirm({ kind: 'reset', player: p })} disabled={busy}>
+                <button type="button" className="reset" onClick={() => ask({ kind: 'reset', player: p })} disabled={busy}>
                   초기화
                 </button>
               )}
@@ -210,12 +222,41 @@ export function App() {
         {rows.length === 0 && <li className="none on-felt">{onlyPending ? '모두 확인했어요!' : '찾는 이름이 없어요.'}</li>}
       </ul>
 
+      <section className="danger on-felt" aria-label="위험 구역">
+        <p>
+          행사를 처음부터 다시 해야 할 때만 쓰세요. 명단은 남고 나머지 기록은 모두 지워져요.
+        </p>
+        <button type="button" className="wipe" onClick={() => ask({ kind: 'wipe' })} disabled={busy}>
+          전체 초기화
+        </button>
+      </section>
+
       <AnimatePresence>
         {confirm && (
           <motion.div className="modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <Paper seed={60} className="mbox" role="dialog" aria-modal="true">
               <Tape style={{ left: '50%', marginLeft: -32, top: -11 }} />
-              {confirm.kind === 'draw' ? (
+              {confirm.kind === 'wipe' ? (
+                <>
+                  <h2 className="jua">전체 초기화할까요?</h2>
+                  <p>모든 선생님의 비밀번호, 확인 기록, 추첨 결과를 지워요. 명단은 그대로예요.</p>
+                  {open && <p className="mwarn">추첨이 끝난 상태예요. 마니또 짝이 모두 사라지고 다시 추첨해야 해요.</p>}
+                  <label className="mtype">
+                    <span>
+                      계속하려면 <b>{WIPE_WORD}</b> 라고 적어 주세요.
+                    </span>
+                    <input
+                      type="text"
+                      value={typed}
+                      onChange={(e) => setTyped(e.target.value)}
+                      placeholder={WIPE_WORD}
+                      autoComplete="off"
+                      aria-label={`확인 문구 ${WIPE_WORD}`}
+                      autoFocus
+                    />
+                  </label>
+                </>
+              ) : confirm.kind === 'draw' ? (
                 <>
                   <h2 className="jua">{s.total}명으로 추첨할까요?</h2>
                   <p>추첨하면 명단을 바꿀 수 없어요. 결과는 아무도, 운영자도 이 화면에서 볼 수 없어요.</p>
@@ -232,8 +273,15 @@ export function App() {
                 <Paper as="button" type="button" seed={62} className="btn white" onClick={() => setConfirm(null)} disabled={busy}>
                   취소
                 </Paper>
-                <Paper as="button" type="button" seed={64} className="btn red" onClick={() => void act()} disabled={busy}>
-                  {confirm.kind === 'draw' ? '추첨하기' : '초기화하기'}
+                <Paper
+                  as="button"
+                  type="button"
+                  seed={64}
+                  className="btn red"
+                  onClick={() => void act()}
+                  disabled={busy || (confirm.kind === 'wipe' && typed !== WIPE_WORD)}
+                >
+                  {confirm.kind === 'draw' ? '추첨하기' : confirm.kind === 'wipe' ? '모두 지우기' : '초기화하기'}
                 </Paper>
               </div>
             </Paper>

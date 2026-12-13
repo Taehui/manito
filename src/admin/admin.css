@@ -292,3 +292,59 @@
   max-width: 480px;
   text-align: center;
 }
+
+/* 전체 초기화: 맨 아래, 점선으로 떨어뜨려 둔 위험 구역. 눈에 덜 띄게 둔다. */
+.danger {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1.5px dashed rgba(255, 253, 248, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.danger p {
+  margin: 0;
+  flex: 1 1 240px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.danger .wipe {
+  font-size: 15px;
+  padding: 8px 14px;
+  border: 1.5px solid rgba(255, 253, 248, 0.7);
+  border-radius: 8px;
+  color: var(--paper);
+  background: transparent;
+}
+.danger .wipe:hover:not(:disabled) {
+  background: var(--tomato-dk);
+  border-color: var(--tomato-dk);
+}
+.mbox .mwarn {
+  margin-top: -8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fde3df;
+  color: var(--tomato-dk);
+}
+.mtype {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+.mtype b {
+  color: var(--tomato-dk);
+}
+.mtype input {
+  width: 100%;
+  font-size: 18px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+}

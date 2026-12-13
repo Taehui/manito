@@ -47,7 +47,7 @@ describe('anon 권한', () => {
     expect(r2.status).toBe(401);
   });
 
-  it('anon이 실행할 수 있는 함수는 정확히 여덟 개다', async () => {
+  it('anon이 실행할 수 있는 함수는 정확히 아홉 개다', async () => {
     const res = await fetch(`${process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321'}/rest/v1/`, {
       headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, Accept: 'application/openapi+json' },
     });
@@ -59,6 +59,7 @@ describe('anon 권한', () => {
     expect(rpcs).toEqual([
       'admin_board',
       'admin_draw',
+      'admin_reset_game',
       'admin_reset_player',
       'claim',
       'login',
@@ -251,6 +252,66 @@ describe('교사 확인', () => {
     }
     console.log('login ms', times.map((t) => t.toFixed(0)).join(', '));
     expect(Math.max(...times)).toBeLessThan(1000);
+  });
+});
+
+describe('전체 초기화', () => {
+  it('기록과 추첨 결과를 모두 지우고 명단은 그대로 둔다', async () => {
+    const g = await game('t-wipe', 7);
+    const roster = async () => {
+      const res = await rest(SERVICE, `players?game_id=eq.${g.id}&select=id,name,honorific&order=name`);
+      return (await res.json()) as { id: string; name: string; honorific: string }[];
+    };
+    // 호칭 하나를 바꿔 두어 그대로 남는지 본다.
+    await rest(SERVICE, `players?game_id=eq.${g.id}&name=eq.사람03`, {
+      method: 'PATCH',
+      body: JSON.stringify({ honorific: '전도사님' }),
+    });
+    const before = await roster();
+    ok(await api.adminDraw(g.id, ADMIN));
+    const st = await api.publicState(g.id);
+    ok(st);
+    const c = await api.claim(g.id, st.players[0]!.id, '1234');
+    ok(c);
+    ok(await api.myManito(c.token));
+    ok(await api.claim(g.id, st.players[1]!.id, '5678'));
+    for (let i = 0; i < 5; i++) await api.login(st.players[1]!.id, '0000');
+
+    expect(await api.adminResetGame(g.id, 'wrong')).toEqual({ ok: false, error: 'bad_admin' });
+    expect(await api.adminResetGame('t-no-such-game', ADMIN)).toEqual({ ok: false, error: 'bad_admin' });
+    const still = await api.adminBoard(g.id, ADMIN);
+    ok(still);
+    expect(still.game.phase).toBe('open');
+
+    expect(await api.adminResetGame(g.id, ADMIN)).toEqual({ ok: true, cleared: 7 });
+
+    const res = await rest(
+      SERVICE,
+      `players?game_id=eq.${g.id}&select=ring_pos,pin_hash,session_hash,claimed_at,opened_at,fail_count,locked_until`,
+    );
+    const rows = (await res.json()) as Record<string, unknown>[];
+    expect(rows).toHaveLength(7);
+    for (const r of rows) {
+      expect(r).toEqual({
+        ring_pos: null,
+        pin_hash: null,
+        session_hash: null,
+        claimed_at: null,
+        opened_at: null,
+        fail_count: 0,
+        locked_until: null,
+      });
+    }
+    expect(await roster()).toEqual(before);
+    expect(before.find((p) => p.name === '사람03')?.honorific).toBe('전도사님');
+    const board = await api.adminBoard(g.id, ADMIN);
+    ok(board);
+    expect(board.game.phase).toBe('setup');
+    expect(board.players).toHaveLength(7);
+    // 이전 토큰은 더 이상 쓸 수 없고, 다시 처음부터 확인하고 추첨할 수 있다.
+    expect(await api.myManito(c.token)).toEqual({ ok: false, error: 'bad_session' });
+    ok(await api.claim(g.id, st.players[0]!.id, '4321'));
+    expect(await api.adminDraw(g.id, ADMIN)).toEqual({ ok: true, changed: true });
   });
 });
 

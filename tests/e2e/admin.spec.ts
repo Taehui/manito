@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, GAME, api, must, playerByName, resetDemo, shot } from './support';
+import { ADMIN, GAME, api, must, playerByName, players, resetDemo, shot } from './support';
 
 test('운영자: 추첨하고, 한 사람을 초기화한다. 받은 응답 어디에도 추첨 결과가 없다', async ({ browser }) => {
   await resetDemo();
@@ -80,5 +80,47 @@ test('운영자 화면은 휴대폰에서도 넘치지 않는다', async ({ brow
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await shot(page, 'admin@390x844');
+  await ctx.close();
+});
+
+test('운영자: 전체 초기화는 기록과 추첨 결과를 지우고 명단 40명은 남긴다', async ({ browser }) => {
+  await resetDemo();
+  const p = await playerByName('김하늘');
+  must(await api.claim(GAME, p.id, '1234'));
+  must(await api.adminDraw(GAME, ADMIN));
+
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ko-KR' });
+  const page = await ctx.newPage();
+  page.on('dialog', () => {
+    throw new Error('브라우저 기본 대화상자를 쓰면 안 된다');
+  });
+  await page.goto(`/admin.html?g=${GAME}`);
+  await page.getByPlaceholder('운영자 암호').fill(ADMIN);
+  await page.getByRole('button', { name: '들어가기' }).click();
+  await expect(page.locator('[data-phase=open]')).toBeVisible();
+  await expect(page.locator('[data-stat="확인함"]')).toContainText('1/40');
+
+  await page.getByRole('button', { name: '전체 초기화' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('모든 선생님의 비밀번호, 확인 기록, 추첨 결과를 지워요. 명단은 그대로예요.')).toBeVisible();
+  await expect(dialog.getByText('마니또 짝이 모두 사라지고 다시 추첨해야 해요.')).toBeVisible();
+  const go = dialog.getByRole('button', { name: '모두 지우기' });
+  await expect(go).toBeDisabled();
+  const input = dialog.getByRole('textbox');
+  await input.fill('초기');
+  await expect(go).toBeDisabled();
+  await input.fill('초기화 ');
+  await expect(go).toBeDisabled();
+  await input.fill('초기화');
+  await expect(go).toBeEnabled();
+  await shot(page, 'admin-reset');
+
+  await go.click();
+  await expect(page.getByRole('status')).toContainText('전체 초기화했어요');
+  await expect(page.locator('[data-phase=setup]')).toBeVisible();
+  await expect(page.locator('[data-stat="확인함"]')).toContainText('0/40');
+  await expect(page.locator('.arow')).toHaveCount(40);
+  await expect(page.getByRole('button', { name: '추첨 시작' })).toBeVisible();
+  expect((await players()).filter((x) => x.claimed)).toHaveLength(0);
   await ctx.close();
 });

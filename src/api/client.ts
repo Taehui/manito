@@ -1,4 +1,4 @@
-// 브라우저가 부르는 여덟 함수. 응답은 여기서 한 번 파싱하고, 화면은 타입 있는 값만 받는다.
+// 브라우저가 부르는 아홉 함수. 응답은 여기서 한 번 파싱하고, 화면은 타입 있는 값만 받는다.
 
 export type Phase = 'setup' | 'open';
 
@@ -157,6 +157,9 @@ export const parse = {
   draw(raw: Record<string, unknown>): { changed: boolean } {
     return { changed: raw.changed === true };
   },
+  cleared(raw: Record<string, unknown>): { cleared: number } {
+    return { cleared: typeof raw.cleared === 'number' ? raw.cleared : 0 };
+  },
   empty(): Record<string, never> {
     return {};
   },
@@ -204,6 +207,7 @@ export function createApi(cfg: ApiConfig = configFromEnv(), fetchImpl: typeof fe
     adminResetPlayer: (game: string, admin: string, player: string) =>
       rpc('admin_reset_player', { p_game: game, p_admin: admin, p_player: player }, parse.empty),
     adminDraw: (game: string, admin: string) => rpc('admin_draw', { p_game: game, p_admin: admin }, parse.draw),
+    adminResetGame: (game: string, admin: string) => rpc('admin_reset_game', { p_game: game, p_admin: admin }, parse.cleared),
     stageRing: (game: string, admin: string) => rpc('stage_ring', { p_game: game, p_admin: admin }, parse.ring),
   };
 }
