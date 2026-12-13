@@ -1,0 +1,8 @@
+dist
+node_modules
+prototype
+supabase
+pnpm-lock.yaml
+shots-build
+playwright-report
+test-results

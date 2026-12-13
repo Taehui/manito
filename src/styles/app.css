@@ -1,0 +1,249 @@
+@import 'tailwindcss';
+
+/* 색종이 환경판: 초록 펠트 위에 오린 색종이, 마스킹테이프, 압정. 글꼴은 Jua(제목)와 고운돋움(본문). */
+
+@theme {
+  --font-jua: 'Jua', 'Gowun Dodum', sans-serif;
+  --font-body: 'Gowun Dodum', 'Jua', sans-serif;
+  --color-felt: #4e8b5c;
+  --color-ink: #2f2925;
+  --color-paper: #fffdf8;
+  --color-tomato: #e4483a;
+  --color-tomato-dk: #b9362b;
+  --color-pine: #2e6a43;
+  --color-sun: #f7c636;
+  --color-sky: #8ccbeb;
+  --color-pink: #f5a8bd;
+  --color-kraft: #c9a375;
+  --color-kraft-lt: #e4d2af;
+}
+
+:root {
+  --felt: #4e8b5c;
+  --ink: #2f2925;
+  --ink-soft: #6a5f55;
+  --paper: #fffdf8;
+  --tomato: #e4483a;
+  --tomato-dk: #b9362b;
+  --pine: #2e6a43;
+  --sun: #f7c636;
+  --sky: #8ccbeb;
+  --pink: #f5a8bd;
+  --mint: #a8dcc0;
+  --kraft: #c9a375;
+  --kraft-lt: #e4d2af;
+  --tape: rgba(240, 229, 197, 0.9);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --felt-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .2 0 0 0 0 .1 0 0 0 1.3 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --felt-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .95 0 0 0 0 .85 1.1 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --felt-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background-color: var(--felt);
+  background-image: var(--felt-light), var(--felt-dark), var(--felt-mottle);
+  font-family: 'Gowun Dodum', sans-serif;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+input,
+textarea,
+a {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+.jua {
+  font-family: 'Jua', sans-serif;
+  font-weight: 400;
+}
+.on-felt {
+  color: var(--paper);
+  filter: drop-shadow(0 1px 0 rgba(28, 40, 26, 0.35)) drop-shadow(1px 2px 1px rgba(20, 36, 22, 0.3));
+}
+
+/* ---------- 종이 조각 ---------- */
+.pp {
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 1px 0 rgba(28, 40, 26, 0.3)) drop-shadow(1.5px 3px 1.5px rgba(20, 36, 22, 0.26));
+}
+.pp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg, var(--paper));
+  background-image: var(--pat, none), var(--grain);
+  background-position:
+    var(--patpos, 0 0),
+    0 0;
+  clip-path: var(--cut);
+}
+.pp.flat {
+  filter: drop-shadow(0 1px 0 rgba(28, 40, 26, 0.22)) drop-shadow(1px 1.5px 0.8px rgba(20, 36, 22, 0.16));
+}
+.pp.lift {
+  filter: drop-shadow(0 1px 0 rgba(28, 40, 26, 0.3)) drop-shadow(3px 7px 4px rgba(20, 36, 22, 0.3));
+}
+
+.tape {
+  position: absolute;
+  display: block;
+  width: 64px;
+  height: 22px;
+  background: var(--tape);
+  clip-path: polygon(
+    3% 0,
+    97% 0,
+    100% 16%,
+    96% 32%,
+    100% 50%,
+    96.5% 67%,
+    100% 84%,
+    97% 100%,
+    3% 100%,
+    0 85%,
+    3.5% 68%,
+    0 50%,
+    4% 33%,
+    0 17%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+.pin {
+  position: absolute;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pc, var(--tomato));
+  box-shadow: 1.5px 3px 0 rgba(20, 30, 18, 0.32);
+  z-index: 3;
+  pointer-events: none;
+}
+.pin::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  top: 17%;
+  width: 30%;
+  height: 25%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+}
+.tlabel {
+  position: absolute;
+  z-index: 4;
+  font-family: 'Jua', sans-serif;
+  color: var(--ink);
+  line-height: 1;
+  background: var(--tape);
+  clip-path: polygon(
+    2% 0,
+    98% 0,
+    100% 16%,
+    97% 32%,
+    100% 50%,
+    97.5% 67%,
+    100% 84%,
+    98% 100%,
+    2% 100%,
+    0 85%,
+    2.5% 68%,
+    0 50%,
+    3% 33%,
+    0 17%
+  );
+  white-space: nowrap;
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0 18px;
+  font-family: 'Jua', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.99);
+}
+.btn.red {
+  --bg: var(--tomato);
+  color: #fff;
+}
+.btn.white {
+  --bg: var(--paper);
+  color: var(--ink);
+}
+.btn.sun {
+  --bg: var(--sun);
+  color: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.btn:focus-visible,
+.focusable:focus-visible {
+  outline: 3px dashed var(--sun);
+  outline-offset: 4px;
+}
+
+/* ---------- 휴대폰 화면 틀 ---------- */
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 20px 20px;
+}
+.bunting {
+  display: block;
+  margin: 0 -20px;
+  width: calc(100% + 40px);
+  height: 56px;
+  flex: none;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
